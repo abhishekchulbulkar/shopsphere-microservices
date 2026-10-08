@@ -1,0 +1,21 @@
+spring.application.name=auth-service
+
+# Server Port
+server.port=8084
+
+# Oracle Database
+spring.datasource.url=jdbc:oracle:thin:@localhost:1521:XE
+spring.datasource.username=${DB_USERNAME}
+spring.datasource.password=${DB_PASSWORD}
+spring.datasource.driver-class-name=oracle.jdbc.OracleDriver
+
+# JPA
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+
+# Eureka
+eureka.client.service-url.defaultZone=http://localhost:8761/eureka/
+
+# JWT
+jwt.secret=${JWT_SECRET}
