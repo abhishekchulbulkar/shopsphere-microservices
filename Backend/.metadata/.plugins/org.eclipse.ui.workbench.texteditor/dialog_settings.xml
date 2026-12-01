@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<item key="hasShownOverlayPopupBefore" value="true"/>
+	<section name="java.lang.Class">
+		<item key="replaceBarOpen" value="false"/>
+		<list key="findhistory">
+			<item value="do"/>
+			<item value="error"/>
+			<item value="set"/>
+			<item value="SimpleGrantedAuthority"/>
+			<item value="role"/>
+			<item value="user"/>
+			<item value="requestma"/>
+			<item value="status"/>
+			<item value="reques"/>
+			<item value="sta"/>
+			<item value="api-gateway"/>
+			<item value="security"/>
+			<item value="package com.abhi.config;"/>
+			<item value="sec"/>
+			<item value="password"/>
+		</list>
+	</section>
+	<section name="org.eclipse.ui.texteditor.GotoLineAction$GotoLineDialog_dialogBounds">
+		<item key="DIALOG_X_ORIGIN" value="532"/>
+		<item key="DIALOG_Y_ORIGIN" value="281"/>
+	</section>
+</section>

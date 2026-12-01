@@ -1,0 +1,17 @@
+package com.abhi.exception;
+
+public class InvalidOrderStatusException extends RuntimeException {
+	
+	public InvalidOrderStatusException() {
+		
+	}
+public InvalidOrderStatusException(String msg) {
+
+		super(msg);
+	
+	
+	}
+
+
+
+}
