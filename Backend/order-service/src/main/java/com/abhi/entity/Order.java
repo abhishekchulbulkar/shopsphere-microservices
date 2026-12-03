@@ -1,3 +1,4 @@
+
 package com.abhi.entity;
 
 import java.math.BigDecimal;
@@ -8,33 +9,52 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Column;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import jakarta.persistence.Column;
+
 @Entity
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name ="orderservice")
+@Table(name = "orderservice")
 public class Order {
-	
-	@Id
+
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;                //order id
+    private Long id;
 
-    private Long productId;         //which product was select
+    private Long productId;
 
-    private Integer quantity;       //how much quantity
-    
-    private BigDecimal totalPrice;  //total order amount
+    private Integer quantity;
 
-    private String status;			//CREATED / CONFIRMED / CANCELLED
+    private BigDecimal totalPrice;
 
-    private LocalDateTime orderDate;   //when the order was created
-    
- // Identifies the customer who created this order
+    private String status;
+
+    private LocalDateTime orderDate;
+
     @Column(nullable = true)
     private String username;
-}
 
+    // Delivery information
+    private String fullName;
+
+    private String phone;
+
+    @Column(length = 500)
+    private String addressLine;
+
+    private String city;
+
+    private String state;
+
+    private String pincode;
+
+    // Payment information
+    private String paymentMethod;
+
+    private String paymentStatus;
+}

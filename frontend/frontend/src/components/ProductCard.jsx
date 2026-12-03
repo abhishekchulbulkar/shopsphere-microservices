@@ -1,35 +1,34 @@
 
-import { Heart, Star, ShoppingCart } from 'lucide-react';
+import { Heart, ShoppingCart, Package } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 function ProductCard({ product, onAddToCart }) {
 
-  // Calculate discount percentage from the product prices.
-  const discount = Math.round(
-    ((product.originalPrice - product.price) /
-      product.originalPrice) * 100
-  );
+  const navigate = useNavigate();
 
-  // Format prices in Indian Rupees.
   const formatPrice = (price) =>
     new Intl.NumberFormat('en-IN', {
       style: 'currency',
       currency: 'INR',
       maximumFractionDigits: 0
-    }).format(price);
+    }).format(Number(price || 0));
+
+  const stock = product.inventoryQuantity;
 
   return (
     <div className="product-card">
 
-      {/* Product image and discount badge */}
       <div className="product-image-wrapper">
 
-        {discount > 0 && (
+        {product.originalPrice > product.price && (
           <span className="product-discount">
-            {discount}% OFF
+            {Math.round(
+              ((product.originalPrice - product.price) /
+                product.originalPrice) * 100
+            )}% OFF
           </span>
         )}
 
-        {/* Future: Connect wishlist to customer account */}
         <button
           className="product-wishlist"
           type="button"
@@ -38,22 +37,30 @@ function ProductCard({ product, onAddToCart }) {
           <Heart size={19} />
         </button>
 
-        <img
-          src={product.image}
-          alt={product.name}
-          className="product-image"
-          loading="lazy"
-        />
+        {product.image ? (
+          <img
+            src={product.image}
+            alt={product.name}
+            className="product-image"
+            loading="lazy"
+            onClick={() => navigate(`/product/${product.id}`)}
+          />
+        ) : (
+          <Package size={60} />
+        )}
+
       </div>
 
-      {/* Product information */}
       <div className="product-info">
 
         <span className="product-brand">
-          {product.brand}
+          {product.brand || 'ShopSphere'}
         </span>
 
-        <h5 className="product-name">
+        <h5
+          className="product-name"
+          onClick={() => navigate(`/product/${product.id}`)}
+        >
           {product.name}
         </h5>
 
@@ -61,35 +68,28 @@ function ProductCard({ product, onAddToCart }) {
           {product.description}
         </p>
 
-        {/* Product rating */}
-        <div className="product-rating">
-          <Star size={15} fill="#ff9f00" color="#ff9f00" />
-          <span>{product.rating}</span>
-          <span className="product-reviews">
-            ({product.reviews.toLocaleString('en-IN')})
-          </span>
+        <div className="product-details-stock">
+          {stock === null || stock === undefined
+            ? 'Stock unavailable'
+            : stock > 0
+              ? `${stock} units available`
+              : 'Out of stock'}
         </div>
 
-        {/* Product pricing */}
         <div className="product-pricing">
           <span className="product-price">
             {formatPrice(product.price)}
           </span>
-
-          <span className="product-original-price">
-            {formatPrice(product.originalPrice)}
-          </span>
         </div>
 
-        {/* Temporary local cart action.
-            Later, connect this callback to the shared cart context. */}
         <button
           className="add-to-cart-button"
           type="button"
+          disabled={stock === null || stock === undefined || stock <= 0}
           onClick={() => onAddToCart(product)}
         >
           <ShoppingCart size={17} />
-          Add to Cart
+          {stock > 0 ? 'Add to Cart' : 'Unavailable'}
         </button>
 
       </div>

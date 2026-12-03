@@ -23,5 +23,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 	     AND o.status IN ('CREATED', 'CONFIRMED')
 	     """)
 	 int cancelOrderIfEligible(@Param("id") Long id);
+	 
+	 
+	 
+	 List<Order> findByUsernameOrderByOrderDateDesc(String username);
 
 }

@@ -25,22 +25,52 @@ function ManageProducts() {
   const [success, setSuccess] = useState('');
   const [deletingId, setDeletingId] = useState(null);
 
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      setError('');
+ 
+const fetchProducts = async () => {
+  try {
+    setLoading(true);
+    setError('');
 
-      const response = await api.get('/api/products/getall');
+    // Fetch products
+    const response = await api.get('/api/products/getall');
 
-      setProducts(response.data);
+    // Fetch actual inventory for each product
+    const productsWithStock = await Promise.all(
+      response.data.map(async (product) => {
+        try {
+          const inventoryResponse = await api.get(
+            `/api/inventory/get/${product.id}`
+          );
 
-    } catch (err) {
-      console.error('Failed to fetch products:', err);
-      setError('Unable to load products. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+          return {
+            ...product,
+            inventoryQuantity: inventoryResponse.data.quantity
+          };
+
+        } catch (inventoryError) {
+          console.error(
+            `Inventory unavailable for product ${product.id}:`,
+            inventoryError
+          );
+
+          return {
+            ...product,
+            inventoryQuantity: null
+          };
+        }
+      })
+    );
+
+    setProducts(productsWithStock);
+
+  } catch (err) {
+    console.error('Failed to fetch products:', err);
+    setError('Unable to load products. Please try again.');
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   useEffect(() => {
     fetchProducts();
@@ -226,14 +256,18 @@ function ManageProducts() {
 
                     <td>
                       <span className={
-                        product.quantity > 0
-                          ? 'stock-available'
-                          : 'stock-out'
-                      }>
-                        {product.quantity > 0
-                          ? `${product.quantity} Available`
-                          : 'Out of Stock'}
-                      </span>
+  product.inventoryQuantity === null
+    ? 'stock-out'
+    : product.inventoryQuantity > 0
+      ? 'stock-available'
+      : 'stock-out'
+}>
+  {product.inventoryQuantity === null
+    ? 'Inventory Not Configured'
+    : product.inventoryQuantity > 0
+      ? `${product.inventoryQuantity} Available`
+      : 'Out of Stock'}
+</span>
                     </td>
 
                     <td>

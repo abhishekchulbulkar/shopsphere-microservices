@@ -1,5 +1,6 @@
 
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import {
   ChevronLeft,
@@ -11,42 +12,32 @@ import { banners } from '../data/banners';
 
 function HeroBanner() {
 
-  // Stores the currently active banner index.
   const [activeIndex, setActiveIndex] = useState(0);
+  const navigate = useNavigate();
 
-  // Get the currently selected banner.
   const currentBanner = banners[activeIndex];
 
-  // Display the previous banner.
   const previousBanner = () => {
-    setActiveIndex((previousIndex) =>
-      previousIndex === 0
-        ? banners.length - 1
-        : previousIndex - 1
+    setActiveIndex((index) =>
+      index === 0 ? banners.length - 1 : index - 1
     );
   };
 
-  // Display the next banner.
   const nextBanner = () => {
-    setActiveIndex((previousIndex) =>
-      (previousIndex + 1) % banners.length
+    setActiveIndex((index) =>
+      (index + 1) % banners.length
     );
   };
 
-  // Select a banner using its indicator.
-  const selectBanner = (index) => {
-    setActiveIndex(index);
+  const handleShopNow = () => {
+    navigate('/#products');
   };
 
-  // Safety check if no banners are available.
-  if (!currentBanner) {
-    return null;
-  }
+  if (!currentBanner) return null;
 
   return (
     <section className="hero-section">
 
-      {/* Background promotional image */}
       <div
         className="hero-background"
         style={{
@@ -54,12 +45,10 @@ function HeroBanner() {
         }}
       >
 
-        {/* Dark overlay improves text visibility */}
         <div className="hero-overlay">
 
           <div className="container hero-container">
 
-            {/* Promotional content */}
             <div className="hero-content">
 
               <span className="hero-tag">
@@ -74,13 +63,19 @@ function HeroBanner() {
                 {currentBanner.description}
               </p>
 
-              {/* Future integration:
-                  Connect this button to React Router
-                  and navigate to the selected category. */}
-              <button className="hero-button">
+              <button
+                className="hero-button"
+                onClick={handleShopNow}
+              >
                 {currentBanner.buttonText}
                 <ArrowRight size={19} />
               </button>
+
+              <div className="hero-trust-text">
+                <span>✓ Quality Products</span>
+                <span>✓ Secure Shopping</span>
+                <span>✓ Great Value</span>
+              </div>
 
             </div>
 
@@ -89,13 +84,12 @@ function HeroBanner() {
         </div>
       </div>
 
-      {/* Previous and next controls */}
       <button
         className="hero-arrow hero-prev"
         onClick={previousBanner}
         aria-label="Previous banner"
       >
-        <ChevronLeft size={24} />
+        <ChevronLeft size={23} />
       </button>
 
       <button
@@ -103,23 +97,20 @@ function HeroBanner() {
         onClick={nextBanner}
         aria-label="Next banner"
       >
-        <ChevronRight size={24} />
+        <ChevronRight size={23} />
       </button>
 
-      {/* Banner indicators */}
       <div className="hero-indicators">
-
         {banners.map((banner, index) => (
           <button
             key={banner.id}
             className={`hero-dot ${
               activeIndex === index ? 'active' : ''
             }`}
-            onClick={() => selectBanner(index)}
+            onClick={() => setActiveIndex(index)}
             aria-label={`Show banner ${index + 1}`}
           />
         ))}
-
       </div>
 
     </section>

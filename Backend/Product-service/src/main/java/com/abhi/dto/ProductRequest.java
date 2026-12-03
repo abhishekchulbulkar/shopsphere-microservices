@@ -29,6 +29,9 @@ public class ProductRequest {
 	@Min(value = 0, message = "quantity can not be negative")
     private Integer quantity;
 	
+	@NotBlank(message = "Product category cannot be empty")
+	private String category;
+	
 }
 
 

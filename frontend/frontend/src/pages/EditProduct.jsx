@@ -26,6 +26,8 @@ function EditProduct() {
     price: '',
     quantity: ''
   });
+  const [inventoryId, setInventoryId] = useState(null);
+const [inventoryExists, setInventoryExists] = useState(false);
 
   const [imageUrl, setImageUrl] = useState('');
   const [image, setImage] = useState(null);
@@ -41,15 +43,20 @@ function EditProduct() {
         setLoading(true);
         setError('');
 
-        const response = await api.get(`/api/products/get/${id}`);
-        const product = response.data;
+        const [productResponse, inventoryResponse] = await Promise.all([
+  api.get(`/api/products/get/${id}`),
+  api.get(`/api/inventory/get/${id}`)
+]);
 
-        setFormData({
-          name: product.name || '',
-          description: product.description || '',
-          price: product.price ?? '',
-          quantity: product.quantity ?? ''
-        });
+const product = productResponse.data;
+const inventory = inventoryResponse.data;
+
+setFormData({
+  name: product.name || '',
+  description: product.description || '',
+  price: product.price ?? '',
+  quantity: inventory.quantity
+});
 
         setImageUrl(product.imageUrl || '');
 
@@ -123,6 +130,7 @@ function EditProduct() {
       input.value = '';
     }
   };
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();

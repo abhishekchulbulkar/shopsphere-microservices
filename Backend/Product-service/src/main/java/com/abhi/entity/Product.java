@@ -35,6 +35,9 @@ public class Product {
 
    private String imagePublicId;
    
+   @Column(length = 100)
+   private String category;
+   
 
 
 }

@@ -169,11 +169,19 @@ public class SecurityConfig {
             	        "/api/order/cancel/**"
             	    ).hasAnyRole("USER", "ADMIN")
             	    
-            	    .requestMatchers(
-                    	    "/api/inventory/**"
-                    	).hasRole("ADMIN")
-            	    
+            	 // Allow preflight requests
             	    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+            	    // Inventory read operations - USER and ADMIN
+            	    .requestMatchers(
+            	        HttpMethod.GET,
+            	        "/api/inventory/**"
+            	    ).hasAnyRole("USER", "ADMIN")
+
+            	    // All other inventory operations - ADMIN only
+            	    .requestMatchers(
+            	        "/api/inventory/**"
+            	    ).hasRole("ADMIN")
 
             	 // Allow Spring Boot error dispatch
             	 .requestMatchers("/error").permitAll()

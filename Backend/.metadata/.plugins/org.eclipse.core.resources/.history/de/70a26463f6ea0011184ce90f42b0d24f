@@ -1,5 +1,0 @@
-package com.abhi.exception;
-
-public class OrderCancellationException {
-
-}

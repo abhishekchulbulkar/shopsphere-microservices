@@ -9,8 +9,8 @@ public class InventoryRequest {
 	@NotNull(message = "Product ID cannot be null")
 	private Long productId ;
 	
-	@NotNull(message = "product Id can not be null")
-	@Min(value = 0, message = "quantity can not be null")
+	@NotNull(message = "Quantity cannot be null")
+	@Min(value = 0, message = "Quantity cannot be negative")
 	private Integer quantity;
 
 }

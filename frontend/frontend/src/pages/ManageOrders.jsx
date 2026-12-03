@@ -473,7 +473,8 @@ const handleCancelOrder = async (order) => {
         <div className="order-detail-item">
           <span>Customer</span>
           <strong>
-            {selectedOrder.username || 'Unknown customer'}
+            {selectedOrder.username || 
+            'Unknown customer'}
           </strong>
         </div>
 

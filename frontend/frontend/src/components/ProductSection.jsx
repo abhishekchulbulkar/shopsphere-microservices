@@ -1,36 +1,61 @@
 
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import api from '../services/api';
+import { useCart } from '../context/CartContext';
 import ProductCard from './ProductCard';
-import { products as sampleProducts } from '../data/products';
 
 function ProductSection() {
 
-  const [cartCount, setCartCount] = useState(0);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const { hash } = useLocation();
+  const { addToCart, totalItems } = useCart();
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         const response = await api.get('/api/products/getall');
 
-        const backendProducts = response.data.map((product, index) => ({
-          ...product,
-          brand: 'ShopSphere',
-          image: product.imageUrl || sampleProducts[index % sampleProducts.length]?.image || '',
-          originalPrice: Number(product.price),
-          rating: 0,
-          reviews: 0,
-          isFeatured: true
-        }));
+        const productsWithStock = await Promise.all(
+          response.data.map(async (product) => {
+            try {
+              const inventoryResponse = await api.get(
+                `/api/inventory/get/${product.id}`
+              );
 
-        setProducts(backendProducts);
+              return {
+                ...product,
+                brand: 'ShopSphere',
+                image: product.imageUrl || '',
+                originalPrice: Number(product.price),
+                inventoryQuantity: inventoryResponse.data.quantity
+              };
 
-      } catch (error) {
-        console.error('Failed to fetch products:', error);
+            } catch (inventoryError) {
+              console.error(
+                `Inventory fetch failed for product ${product.id}`,
+                inventoryError
+              );
+
+              return {
+                ...product,
+                brand: 'ShopSphere',
+                image: product.imageUrl || '',
+                originalPrice: Number(product.price),
+                inventoryQuantity: null
+              };
+            }
+          })
+        );
+
+        setProducts(productsWithStock);
+
+      } catch (err) {
+        console.error('Failed to fetch products:', err);
         setError('Unable to load products. Please try again.');
       } finally {
         setLoading(false);
@@ -40,21 +65,43 @@ function ProductSection() {
     fetchProducts();
   }, []);
 
+  useEffect(() => {
+    if (!loading && hash === '#products') {
+      document.getElementById('products')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }
+  }, [loading, hash]);
+
   const handleAddToCart = (product) => {
-    setCartCount((previousCount) => previousCount + 1);
-    console.log(`${product.name} added to cart`);
+    addToCart(
+      {
+        ...product,
+        quantity: product.inventoryQuantity
+      },
+      1
+    );
   };
 
   if (loading) {
-    return <section className="product-section">Loading products...</section>;
+    return (
+      <section className="product-section">
+        <div className="container">Loading products...</div>
+      </section>
+    );
   }
 
   if (error) {
-    return <section className="product-section">{error}</section>;
+    return (
+      <section className="product-section">
+        <div className="container">{error}</div>
+      </section>
+    );
   }
 
   return (
-    <section className="product-section">
+    <section className="product-section" id="products">
       <div className="container">
 
         <div className="section-heading">
@@ -65,12 +112,8 @@ function ProductSection() {
 
           <div className="product-section-actions">
             <span className="demo-cart-count">
-              Cart: {cartCount}
+              Cart: {totalItems}
             </span>
-
-            <button className="view-all-button" type="button">
-              View All →
-            </button>
           </div>
         </div>
 

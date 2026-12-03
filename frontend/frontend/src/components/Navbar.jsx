@@ -11,9 +11,14 @@ import {
   LogOut
 } from 'lucide-react';
 
+import { useCart } from '../context/CartContext';
+
 function Navbar() {
 
   const navigate = useNavigate();
+
+  // Get live cart count from shared Cart Context.
+  const { totalItems } = useCart();
 
   // Check whether a JWT token exists.
   const [isLoggedIn, setIsLoggedIn] = useState(
@@ -24,15 +29,33 @@ function Navbar() {
   );
 
   // Handle customer logout.
-  const handleLogout = () => {
+ const handleLogout = () => {
+  localStorage.removeItem('token');
+  sessionStorage.removeItem('token');
 
-    localStorage.removeItem('token');
-    sessionStorage.removeItem('token');
+  setIsLoggedIn(false);
+  setIsAdmin(false);
 
-    setIsLoggedIn(false);
+  window.dispatchEvent(new Event('shopsphere-auth-changed'));
 
-    navigate('/login');
-  };
+  navigate('/login');
+};
+  const [isAdmin, setIsAdmin] = useState(() => {
+  const token = localStorage.getItem('token') ||
+                sessionStorage.getItem('token');
+
+  if (!token) return false;
+
+  try {
+    const payload = JSON.parse(
+      atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))
+    );
+
+    return payload.role === 'ADMIN';
+  } catch {
+    return false;
+  }
+});
 
   return (
     <nav className="navbar navbar-expand-lg shopsphere-navbar">
@@ -60,19 +83,40 @@ function Navbar() {
           <ul className="navbar-nav mx-auto">
 
             <li className="nav-item">
-              <Link className="nav-link" to="/">Home</Link>
+              <Link className="nav-link" to="/">
+                Home
+              </Link>
             </li>
 
             <li className="nav-item">
-              <Link className="nav-link" to="/products">Products</Link>
+              <Link
+                className="nav-link"
+                to="/#products"
+                onClick={(event) => {
+                  if (window.location.pathname === '/') {
+                    event.preventDefault();
+
+                    document.getElementById('products')?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start'
+                    });
+                  }
+                }}
+              >
+                Products
+              </Link>
             </li>
 
             <li className="nav-item">
-              <Link className="nav-link" to="/categories">Categories</Link>
+              <Link className="nav-link" to="/categories">
+                Categories
+              </Link>
             </li>
 
             <li className="nav-item">
-              <Link className="nav-link" to="/deals">Deals</Link>
+              <Link className="nav-link" to="/deals">
+                Deals
+              </Link>
             </li>
 
           </ul>
@@ -91,15 +135,26 @@ function Navbar() {
 
           {/* User Actions */}
           <div className="navbar-actions">
-
+{isLoggedIn && isAdmin && (
+<Link to="/admin" className="admin-dashboard-btn">
+    <UserCircle size={22} />
+    <span>Admin Dashboard</span>
+  </Link>
+)}
             <button className="nav-icon" aria-label="Wishlist">
               <Heart size={22} />
             </button>
 
-            <button className="nav-icon cart-icon" aria-label="Cart">
-              <ShoppingCart size={22} />
-              <span className="cart-count">0</span>
-            </button>
+            {/* Dynamic Cart Count */}
+           <button
+  className="nav-icon cart-icon"
+  aria-label={`Shopping cart with ${totalItems} items`}
+  onClick={() => navigate('/cart')}
+  type="button"
+>
+  <ShoppingCart size={22} />
+  <span className="cart-count">{totalItems}</span>
+</button>
 
             {isLoggedIn ? (
 

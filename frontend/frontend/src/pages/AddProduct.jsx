@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { categories } from '../data/categories';
 
 import {
   ArrowLeft,
@@ -19,13 +20,13 @@ import api from '../services/api';
 function AddProduct() {
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    price: '',
-    quantity: ''
-  });
-
+const [formData, setFormData] = useState({
+  name: '',
+  description: '',
+  price: '',
+  quantity: '',
+  category: ''
+});
   const [image, setImage] = useState(null);
   const [preview, setPreview] = useState('');
 
@@ -91,17 +92,18 @@ function AddProduct() {
 
     try {
       const productRequest = {
-        name: formData.name.trim(),
-        description: formData.description.trim(),
-        price: Number(formData.price),
-        quantity: Number(formData.quantity)
-      };
-
+  name: formData.name.trim(),
+  description: formData.description.trim(),
+  price: Number(formData.price),
+  quantity: Number(formData.quantity),
+  category: formData.category
+};
       // Step 1: Create product.
       const response = await api.post(
         '/api/products/create',
         productRequest
       );
+      
 
       const createdProduct = response.data;
 
@@ -123,11 +125,12 @@ function AddProduct() {
       );
 
       setFormData({
-        name: '',
-        description: '',
-        price: '',
-        quantity: ''
-      });
+  name: '',
+  description: '',
+  price: '',
+  quantity: '',
+  category: ''
+});
 
       removeImage();
 
@@ -276,6 +279,33 @@ function AddProduct() {
                   <label htmlFor="productQuantity">
                     Available Quantity <span>*</span>
                   </label>
+
+<div className="product-form-field">
+  <label htmlFor="productCategory">
+    Product Category <span>*</span>
+  </label>
+
+  <select
+    id="productCategory"
+    name="category"
+    value={formData.category}
+    onChange={(e) =>
+      setFormData({
+        ...formData,
+        category: e.target.value
+      })
+    }
+    required
+  >
+    <option value="">Select Category</option>
+
+    {categories.map((category) => (
+      <option key={category.id} value={category.name}>
+        {category.name}
+      </option>
+    ))}
+  </select>
+</div>
 
                   <div className="product-input-icon">
                     <Package size={18} />

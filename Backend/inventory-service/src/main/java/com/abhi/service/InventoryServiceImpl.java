@@ -22,15 +22,24 @@ public class InventoryServiceImpl implements InventoryService {
 		this.repo=repo;
 	}
 
-	@Override  //add the inventory data
-	public Inventory addInventory(InventoryRequest inventoryRequest) {
-		Inventory inventory = new Inventory();
-		
-		inventory.setProductId(inventoryRequest.getProductId());
-		inventory.setQuantity(inventoryRequest.getQuantity());
-		return repo.save(inventory);
-	}
-	
+
+@Override
+public Inventory addInventory(InventoryRequest inventoryRequest) {
+
+    if (repo.findByProductId(inventoryRequest.getProductId()).isPresent()) {
+        throw new IllegalArgumentException(
+            "Inventory already exists for product ID: "
+            + inventoryRequest.getProductId()
+        );
+    }
+
+    Inventory inventory = new Inventory();
+    inventory.setProductId(inventoryRequest.getProductId());
+    inventory.setQuantity(inventoryRequest.getQuantity());
+
+    return repo.save(inventory);
+}
+
 	
 
 	@Override  //list of all inventory
@@ -52,16 +61,15 @@ public class InventoryServiceImpl implements InventoryService {
 		return get;
 	}
 
-	@Override//update help of ProductId
-	public Inventory updateInventory(Long productId, InventoryRequest inventoryRequest) {
-			
-		Inventory inventory = getInventoryByProductId(productId);  //give the help to find from previous service so its called code resusibility
-		
-		inventory.setQuantity(inventoryRequest.getQuantity());
-		
-		
-		return repo.save(inventory);
-	}
+@Override
+public Inventory updateInventory(Long productId, InventoryRequest inventoryRequest) {
+
+    Inventory inventory = getInventoryByProductId(productId);
+    inventory.setQuantity(inventoryRequest.getQuantity());
+
+    return repo.save(inventory);
+}
+
 
 	
 	@Override // delete the date based on the ProductId

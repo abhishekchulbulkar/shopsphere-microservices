@@ -1,12 +1,16 @@
 package com.abhi.service;
 import com.abhi.exception.InvalidOrderStatusException;
-import com.abhi.exception.OrderCancellationException;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.abhi.exception.OrderCancellationException;
+
 
 import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
-import org.springframework.security.access.AccessDeniedException;
+
 import com.abhi.client.InventoryClient;
 import com.abhi.client.ProductClient;
 import com.abhi.dto.OrderRequest;
@@ -18,8 +22,6 @@ import com.abhi.repository.OrderRepository;
 
 import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 @Service
 @RateLimiter(name = "orderRateLimiter")
@@ -45,75 +47,102 @@ public class OrderServiceImpl implements OrderService {
 	}
 	
 		//add order 
-	@Override
-	public Order createOrder(OrderRequest orderRequest) {
-		
-		// Check whether product exists
-	    ProductResponse product =
-	            productClient.getProductById(orderRequest.getProductId());
 
-	    // Check product availability
-	    Boolean available = inventoryRetryService.checkStock(
-	            orderRequest.getProductId(),
-	            orderRequest.getQuantity()
-	    );
 
-	    if (Boolean.FALSE.equals(available)) {
-	        throw new ProductOutOfStockException(
-	                "Product is not available in stock"
-	        );
-	    }
+@Override
+public Order createOrder(OrderRequest orderRequest) {
 
-	    // Reduce inventory quantity
-	    inventoryClient.reduceStock(
-	            orderRequest.getProductId(),
-	            orderRequest.getQuantity()
-	    );
+    // 1. Validate payment method
+    if (!"COD".equalsIgnoreCase(orderRequest.getPaymentMethod())) {
+        throw new IllegalArgumentException(
+                "Currently only Cash on Delivery is available"
+        );
+    }
 
-	    // Create order
-	    Order order = new Order();
+    // 2. Fetch product details
+    ProductResponse product =
+            productClient.getProductById(orderRequest.getProductId());
 
-	    // Get authenticated username from JWT
-	    Authentication authentication =
-	            SecurityContextHolder.getContext().getAuthentication();
+    // 3. Check inventory availability
+    Boolean available = inventoryRetryService.checkStock(
+            orderRequest.getProductId(),
+            orderRequest.getQuantity()
+    );
 
-	    String username = authentication.getName();
+    if (Boolean.FALSE.equals(available)) {
+        throw new ProductOutOfStockException(
+                "Product is not available in stock"
+        );
+    }
 
-	    // Associate order with customer
-	    order.setUsername(username);
+    // 4. Calculate actual price using backend product price
+    BigDecimal totalPrice = product.getPrice()
+            .multiply(BigDecimal.valueOf(orderRequest.getQuantity()));
 
-	    order.setProductId(orderRequest.getProductId());
-	    order.setQuantity(orderRequest.getQuantity());
-	    order.setTotalPrice(orderRequest.getTotalPrice());
-	    order.setStatus("CREATED");
-	    order.setOrderDate(LocalDateTime.now());
+    // 5. Reduce inventory
+    inventoryClient.reduceStock(
+            orderRequest.getProductId(),
+            orderRequest.getQuantity()
+    );
 
-	    return repo.save(order);
-		
-		
-	}
+    // 6. Get authenticated customer
+    Authentication authentication =
+            SecurityContextHolder.getContext().getAuthentication();
+
+    String username = authentication.getName();
+
+    // 7. Create order
+    Order order = new Order();
+
+    order.setUsername(username);
+    order.setProductId(orderRequest.getProductId());
+    order.setQuantity(orderRequest.getQuantity());
+    order.setTotalPrice(totalPrice);
+
+    // Delivery details
+    order.setFullName(orderRequest.getFullName());
+    order.setPhone(orderRequest.getPhone());
+    order.setAddressLine(orderRequest.getAddressLine());
+    order.setCity(orderRequest.getCity());
+    order.setState(orderRequest.getState());
+    order.setPincode(orderRequest.getPincode());
+
+    // Payment details
+    order.setPaymentMethod("COD");
+    order.setPaymentStatus("PENDING");
+
+    order.setStatus("CREATED");
+    order.setOrderDate(LocalDateTime.now());
+
+    return repo.save(order);
+}
+
 
 	
 	//get all order
-	@Override
-	public List<Order> getAllOrders() {
+@Override
+public List<Order> getAllOrders() {
 
-	    Authentication authentication =
-	            SecurityContextHolder.getContext().getAuthentication();
+    Authentication authentication =
+            SecurityContextHolder.getContext().getAuthentication();
 
-	    String username = authentication.getName();
+    String username = authentication.getName();
 
-	    boolean isAdmin = authentication.getAuthorities()
-	            .stream()
-	            .anyMatch(authority ->
-	                    authority.getAuthority().equals("ROLE_ADMIN"));
+    boolean isAdmin = authentication.getAuthorities()
+            .stream()
+            .anyMatch(authority ->
+                    authority.getAuthority().equals("ROLE_ADMIN"));
 
-	    if (isAdmin) {
-	        return repo.findAll();
-	    }
+    if (isAdmin) {
+        return repo.findAll(
+                org.springframework.data.domain.Sort
+                        .by(org.springframework.data.domain.Sort.Direction.DESC,
+                                "orderDate")
+        );
+    }
 
-	    return repo.findByUsername(username);
-	}
+    return repo.findByUsernameOrderByOrderDateDesc(username);
+}
 
 	//get order by id 
 	@Override

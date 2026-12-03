@@ -17,6 +17,7 @@ public interface ProductService {
  Product updateProduct(Long id , ProductRequest productRequest);
  
  void deleteProduct(Long id );
+ List<Product> getProductsByCategory(String category);
 		
 
 }

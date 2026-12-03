@@ -9,6 +9,9 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.abhi.client.InventoryClient;
+import com.abhi.dto.InventoryRequest;
+import com.abhi.dto.InventoryResponse;
 import com.abhi.dto.ProductRequest;
 import com.abhi.entity.Product;
 import com.abhi.exception.ProductNotFoundException;
@@ -16,27 +19,41 @@ import com.abhi.repository.ProductRepository;
 @Service
 public class ProductServiceImpl implements ProductService {
 	
-   private final  ProductRepository repository;
-   
-   public ProductServiceImpl(ProductRepository repository) 
-   {
-	   this.repository=repository;
-   }
+	private final ProductRepository repository;
+	private final InventoryClient inventoryClient;
 
-	@Override
-	public Product createProduct(ProductRequest productRequest) {  //added a product
-		
-		Product prod = new Product();      
-		
-		prod.setName(productRequest.getName());
-		prod.setDescription(productRequest.getDescription());
-		prod.setPrice(productRequest.getPrice());
-		prod.setQuantity(productRequest.getQuantity());
-		
-		
-		return repository.save(prod);
+	public ProductServiceImpl(
+	        ProductRepository repository,
+	        InventoryClient inventoryClient) {
+
+	    this.repository = repository;
+	    this.inventoryClient = inventoryClient;
 	}
-	
+	@Override
+	public Product createProduct(ProductRequest productRequest) {
+
+	    Product prod = new Product();
+
+	    prod.setName(productRequest.getName());
+	    prod.setDescription(productRequest.getDescription());
+	    prod.setPrice(productRequest.getPrice());
+	    prod.setQuantity(productRequest.getQuantity());
+	    prod.setCategory(productRequest.getCategory());
+
+	    // Save product first to generate its ID
+	    Product savedProduct = repository.save(prod);
+
+	    // Prepare inventory request
+	    InventoryRequest inventoryRequest = new InventoryRequest(
+	            savedProduct.getId(),
+	            savedProduct.getQuantity()
+	    );
+
+	    // Create inventory automatically
+	    inventoryClient.addInventory(inventoryRequest);
+
+	    return savedProduct;
+	}
 	
 
 	@Override
@@ -59,22 +76,29 @@ public class ProductServiceImpl implements ProductService {
 	
 	
 
-	@Override 
-	public Product updateProduct(Long id, ProductRequest productRequest) { //update the record based on the id 
-		
 
-	    Product update = repository.findById(id)
-	            .orElseThrow(() -> new ProductNotFoundException("product not found with id "+id));
-	    
-	    update.setName(productRequest.getName());
-	    update.setDescription(productRequest.getDescription());
-	    update.setPrice(productRequest.getPrice());
-	    update.setQuantity(productRequest.getQuantity());
+@Override
+public Product updateProduct(Long id, ProductRequest productRequest) {
 
-	    
-	    		
-		return repository.save(update);
-	}
+    Product update = repository.findById(id)
+            .orElseThrow(() ->
+                new ProductNotFoundException("Product not found with id " + id));
+
+    update.setName(productRequest.getName());
+    update.setDescription(productRequest.getDescription());
+    update.setPrice(productRequest.getPrice());
+    update.setCategory(productRequest.getCategory());
+    // Synchronize stock with Inventory Service
+    InventoryRequest inventoryRequest = new InventoryRequest(
+            id,
+            productRequest.getQuantity()
+    );
+
+    
+
+    return repository.save(update);
+}
+
 	
 	
 	
@@ -89,6 +113,12 @@ public class ProductServiceImpl implements ProductService {
 		repository.deleteById(id);
 	}
 
+	
+	
+	@Override
+	public List<Product> getProductsByCategory(String category) {
+	    return repository.findByCategoryIgnoreCase(category);
+	}
 }
 
 

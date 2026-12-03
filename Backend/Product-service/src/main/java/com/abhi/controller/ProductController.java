@@ -96,4 +96,13 @@ public class ProductController {
     	    return ResponseEntity.ok(updatedProduct);
     	}
 	
+    
+    @GetMapping("/category/{category}")
+    public ResponseEntity<List<Product>> getProductsByCategory(
+            @PathVariable String category) {
+
+        return ResponseEntity.ok(
+                prodService.getProductsByCategory(category)
+        );
+    }
 }

@@ -1,6 +1,11 @@
 
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-
+import {
+  NavLink,
+  Outlet,
+  useNavigate,
+  useLocation
+} from 'react-router-dom';
+import { useEffect } from 'react';
 import {
   LayoutDashboard,
   Package,
@@ -18,6 +23,16 @@ function AdminLayout() {
     sessionStorage.removeItem('token');
     navigate('/login', { replace: true });
   };
+
+  const location = useLocation();
+
+useEffect(() => {
+  window.scrollTo({
+    top: 0,
+    left: 0,
+    behavior: 'instant'
+  });
+}, [location.pathname]);
 
   const getNavClass = ({ isActive }) =>
     isActive ? 'active' : '';

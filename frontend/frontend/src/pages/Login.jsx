@@ -75,6 +75,8 @@ if (rememberMe) {
 } else {
     sessionStorage.setItem('token', token);
 }
+// Notify the application that the logged-in customer has changed.
+window.dispatchEvent(new Event('shopsphere-auth-changed'));
 
     console.log('Login successful');
 
