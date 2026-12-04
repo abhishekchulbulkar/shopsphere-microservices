@@ -1,0 +1,17 @@
+warning: in the working copy of 'Backend/auth-service/pom.xml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/package-lock.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/package.json', LF will be replaced by CRLF the next time Git touches it
+Backend/Api-gateway/src/main/java/com/abhi/gateway/security/SecurityConfig.java:150: space before tab in indent.
+[32m+[m[41m            [m	[41m    [m	[32m    HttpMethod.GET,[m
+Backend/Api-gateway/src/main/java/com/abhi/gateway/security/SecurityConfig.java:151: space before tab in indent.
+[32m+[m[41m            [m	[41m    [m	[32m    "/api/order/getall"[m
+Backend/Api-gateway/src/main/java/com/abhi/gateway/security/SecurityConfig.java:152: space before tab in indent.
+[32m+[m[41m            [m	[41m    [m	[32m).hasAnyRole("USER", "ADMIN")[m
+Backend/auth-service/pom.xml:105: trailing whitespace.
+[32m+[m[41m		[m
+Backend/order-service/src/main/java/com/abhi/config/SecurityConfig.java:87: trailing whitespace, space before tab in indent.
+[32m+[m[41m            [m	[32m    // Get all orders: ADMIN +user[m[41m [m
+Backend/order-service/src/main/java/com/abhi/config/SecurityConfig.java:89: space before tab in indent.
+[32m+[m[41m            [m	[32m    .hasAnyRole("USER", "ADMIN")[m
+Backend/order-service/src/main/java/com/abhi/repository/OrderRepository.java:30: trailing whitespace.
+[32m+[m[41m	 [m

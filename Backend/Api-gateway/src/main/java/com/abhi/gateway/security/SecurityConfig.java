@@ -147,9 +147,9 @@ public class SecurityConfig {
 
             	    // Get all orders - ADMIN only
             	    .requestMatchers(
-            	        HttpMethod.GET,
-            	        "/api/order/getall"
-            	    ).hasRole("ADMIN")
+            	    	    HttpMethod.GET,
+            	    	    "/api/order/getall"
+            	    	).hasAnyRole("USER", "ADMIN")
 
             	    // Get order by ID - USER + ADMIN
             	    .requestMatchers(

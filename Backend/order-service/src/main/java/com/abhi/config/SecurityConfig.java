@@ -84,9 +84,9 @@ public class SecurityConfig {
             	    .requestMatchers("/api/order/get/**")
             	    .hasAnyRole("USER", "ADMIN")
 
-            	    // Get all orders: ADMIN only
+            	    // Get all orders: ADMIN +user 
             	    .requestMatchers("/api/order/getall")
-            	    .hasRole("ADMIN")
+            	    .hasAnyRole("USER", "ADMIN")
 
             	    // Cancel order: USER + ADMIN
             	    .requestMatchers("/api/order/cancel/**")
