@@ -118,10 +118,11 @@ public class SecurityConfig {
             	   
             	    
             	    // Product read operations - USER and ADMIN
+            	 // Product read operations - PUBLIC
             	    .requestMatchers(
-            	        org.springframework.http.HttpMethod.GET,
+            	        HttpMethod.GET,
             	        "/api/products/**"
-            	    ).hasAnyRole("USER", "ADMIN")
+            	    ).permitAll()
 
             	    // Product write operations - ADMIN only
             	    .requestMatchers(

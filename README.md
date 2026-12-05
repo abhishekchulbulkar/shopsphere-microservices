@@ -4,6 +4,33 @@ ShopSphere is a full-stack e-commerce application built using **Spring Boot Micr
 
 ## Architecture
 
+flowchart TB
+    U["User"] --> FE["React + Vite Frontend"]
+    FE -->|"HTTP / Axios"| GW["API Gateway :8080"]
+
+    GW --> AUTH["Auth Service :8084"]
+    GW --> PROD["Product Service :8081"]
+    GW --> INV["Inventory Service :8082"]
+    GW --> ORD["Order Service :8083"]
+
+    ER["Eureka Server :8761"] -.-> AUTH
+    ER -.-> PROD
+    ER -.-> INV
+    ER -.-> ORD
+    ER -.-> GW
+
+    ORD <-->|"OpenFeign"| INV
+    PROD <-->|"Service communication"| INV
+
+    AUTH --> DB[("Oracle Database")]
+    PROD --> DB
+    INV --> DB
+    ORD --> DB
+
+    PROD --> CL["Cloudinary Image Storage"]
+
+    ORD -.-> RES["Resilience4j Circuit Breaker"]
+
 The application follows a microservices architecture, with independent backend services communicating through REST APIs and OpenFeign.
 
 ### Backend Services
