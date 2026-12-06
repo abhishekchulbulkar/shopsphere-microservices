@@ -33,7 +33,10 @@ public class SecurityConfig {
 
         // Allow requests from our React frontend
         configuration.setAllowedOrigins(
-            Arrays.asList("http://localhost:5173")
+            Arrays.asList(
+                "http://localhost:5173",
+                "https://e-commerce-microservices-nine.vercel.app"
+            )
         );
 
         // Allowed HTTP methods
