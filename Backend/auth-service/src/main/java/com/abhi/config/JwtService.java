@@ -1,10 +1,11 @@
 package com.abhi.config;
 
-
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 import javax.crypto.SecretKey;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.Claims;
@@ -14,53 +15,39 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {
 
-    private static final String SECRET_KEY =
-            "ThisIsMyVerySecretKeyForJwtTokenGeneration123456789";
+    @Value("${jwt.secret}")
+    private String secretKey;
 
-    // Generate JWT
+    // Generate JWT using the shared HS384 signing key
     public String generateToken(String username, String role) {
 
         return Jwts.builder()
                 .subject(username)
                 .claim("role", role)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60))
-                .signWith(getSigningKey())
+                .expiration(new Date(System.currentTimeMillis() + 1000L * 60 * 60))
+                .signWith(getSigningKey(), Jwts.SIG.HS384)
                 .compact();
     }
 
-    // Extract username from JWT
     public String extractUsername(String token) {
-
-        return getClaims(token)
-                .getSubject();
+        return getClaims(token).getSubject();
     }
 
-    // Extract role from JWT
     public String extractRole(String token) {
-
-        return getClaims(token)
-                .get("role", String.class);
+        return getClaims(token).get("role", String.class);
     }
 
-    // Validate JWT
     public boolean isTokenValid(String token) {
-
         try {
-
             getClaims(token);
-
             return true;
-
         } catch (Exception e) {
-
             return false;
         }
     }
 
-    // Get claims
     private Claims getClaims(String token) {
-
         return Jwts.parser()
                 .verifyWith(getSigningKey())
                 .build()
@@ -68,20 +55,14 @@ public class JwtService {
                 .getPayload();
     }
 
-    // Secret key
     private SecretKey getSigningKey() {
-
         return Keys.hmacShaKeyFor(
-                SECRET_KEY.getBytes()
+                secretKey.getBytes(StandardCharsets.UTF_8)
         );
     }
-    
-    
-    
-    
-    //temporary file
-    public String generateExpiredToken(String username, String role) {
 
+    // Temporary helper for testing expired-token handling
+    public String generateExpiredToken(String username, String role) {
         Date now = new Date();
 
         return Jwts.builder()
@@ -89,8 +70,7 @@ public class JwtService {
                 .claim("role", role)
                 .issuedAt(new Date(now.getTime() - 7200000))
                 .expiration(new Date(now.getTime() - 3600000))
-                .signWith(getSigningKey())
+                .signWith(getSigningKey(), Jwts.SIG.HS384)
                 .compact();
     }
-    
 }
