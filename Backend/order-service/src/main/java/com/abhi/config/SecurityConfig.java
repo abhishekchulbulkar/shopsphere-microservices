@@ -97,7 +97,12 @@ public class SecurityConfig {
             	    .hasRole("ADMIN")
 
             	    // Allow error dispatch
-            	    .requestMatchers("/error").permitAll()
+            	    .requestMatchers(
+                        "/actuator/health",
+                        "/actuator/health/**"
+                    ).permitAll()
+
+                    .requestMatchers("/error").permitAll()
 
             	    // All other requests require authentication
             	    .anyRequest().authenticated()
