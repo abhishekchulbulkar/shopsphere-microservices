@@ -1,214 +1,145 @@
+
 # ShopSphere – E-Commerce Microservices Application
 
-ShopSphere is a full-stack e-commerce application built using **Spring Boot Microservices** and **React**. It provides product management, user authentication, shopping cart, order processing and inventory management through a distributed service architecture.
+A full-stack e-commerce application built using Java, Spring Boot Microservices, Spring Cloud, and React.
+
+## Live Demo
+
+**Website:** https://shopspherebyabhi.vercel.app
+
+**GitHub Repository:** https://github.com/abhishekchulbulkar96-cpu/e-commerce-microservices
+
+---
+
+## Project Overview
+
+ShopSphere is a microservices-based e-commerce platform designed to manage products, inventory, users, authentication, and orders.
+
+The backend is developed using Spring Boot and Spring Cloud. The frontend uses React and Vite and communicates with backend services through a centralized API Gateway.
+
+The application is deployed using Render, Vercel, and Neon PostgreSQL.
 
 ## Architecture
 
-flowchart TB
-    U["User"] --> FE["React + Vite Frontend"]
-    FE -->|"HTTP / Axios"| GW["API Gateway :8080"]
-
-    GW --> AUTH["Auth Service :8084"]
-    GW --> PROD["Product Service :8081"]
-    GW --> INV["Inventory Service :8082"]
-    GW --> ORD["Order Service :8083"]
-
-    ER["Eureka Server :8761"] -.-> AUTH
-    ER -.-> PROD
-    ER -.-> INV
-    ER -.-> ORD
-    ER -.-> GW
-
-    ORD <-->|"OpenFeign"| INV
-    PROD <-->|"Service communication"| INV
-
-    AUTH --> DB[("Oracle Database")]
-    PROD --> DB
-    INV --> DB
-    ORD --> DB
-
-    PROD --> CL["Cloudinary Image Storage"]
-
-    ORD -.-> RES["Resilience4j Circuit Breaker"]
-
-The application follows a microservices architecture, with independent backend services communicating through REST APIs and OpenFeign.
-
-### Backend Services
+The application consists of the following services:
 
 | Service | Responsibility |
 |---|---|
-| API Gateway | Central entry point for client requests and routing |
-| Eureka Server | Service discovery and registration |
-| Auth Service | User authentication, registration and JWT security |
-| Product Service | Product catalog and product image management |
-| Inventory Service | Product stock and inventory management |
-| Order Service | Order creation and order processing |
+| Product Service | Product management and product APIs |
+| Inventory Service | Stock management and availability |
+| Order Service | Order creation and order management |
+| Auth Service | User registration, login and authentication |
+| Eureka Server | Service discovery |
+| API Gateway | Centralized API routing and security |
 
-### Technology Stack
+## Technology Stack
 
-**Backend**
-- Java 25
+### Backend
+- Java
 - Spring Boot
+- Spring Cloud
+- Spring Data JPA
+- Hibernate
 - Spring Security
-- Spring Data JPA / Hibernate
-- Spring Cloud Netflix Eureka
-- Spring Cloud Gateway
-- OpenFeign
-- Resilience4j
 - JWT Authentication
-- Oracle Database
-- Maven
+- REST APIs
 
-**Frontend**
-- React
+### Microservices
+- Netflix Eureka
+- Spring Cloud API Gateway
+- OpenFeign
+- Resilience4j Circuit Breaker
+
+### Frontend
+- React.js
 - Vite
 - JavaScript
-- Axios
-- React Router
+- HTML
+- CSS
 - Bootstrap
-- Lucide React
 
-**Additional Tools**
-- Cloudinary for product image management
+The frontend was developed with AI-assisted guidance, with integration to the backend REST APIs.
+
+### Database
+- PostgreSQL
+- Neon Database
+
+### Tools and Deployment
 - Git and GitHub
-- Eclipse IDE
-- Visual Studio Code
-
-## Project Structure
-
-```text
-e-commerce-microservices/
-│
-├── Backend/
-│   ├── Api-gateway/
-│   ├── Product-service/
-│   ├── auth-service/
-│   ├── eureka-server/
-│   ├── inventory-service/
-│   └── order-service/
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   ├── package.json
-│   └── package-lock.json
-│
-├── product-images/
-├── .gitignore
-└── README.md
-```
+- Maven
+- Docker
+- Postman
+- Swagger / OpenAPI
+- Render (Backend Deployment)
+- Vercel (Frontend Deployment)
+- UptimeRobot (Availability Monitoring)
 
 ## Key Features
 
+- Product listing and product management
 - User registration and login
-- JWT-based authentication and authorization
-- Role-based access control
-- Product browsing and product details
-- Product categories and product management
-- Shopping cart and checkout
-- Order management and order history
-- Inventory and stock availability management
-- Product image management using Cloudinary
-- Admin dashboard
-- Microservice communication using OpenFeign
+- JWT-based authentication
+- Role-based authorization for Admin and User
+- Inventory and stock management
+- Order creation and management
+- Inter-service communication using OpenFeign
 - Service discovery using Eureka
-- API routing through Spring Cloud Gateway
-- Fault tolerance using Resilience4j
+- Centralized API routing through API Gateway
+- Circuit breaker and fallback handling
+- PostgreSQL database integration
+- Cloud deployment and backend monitoring
 
-## Microservices Communication
+## Architecture and Request Flow
 
-- React frontend communicates with backend services through the API Gateway.
-- Eureka Server provides service registration and discovery.
-- OpenFeign enables communication between backend microservices.
-- Resilience4j provides circuit breaker and fault-tolerance capabilities.
-- JWT secures protected application endpoints.
+1. Users interact with the React frontend.
+2. Frontend requests are sent to the API Gateway.
+3. Gateway routes requests to the appropriate microservice.
+4. JWT authentication and authorization protect secured endpoints.
+5. Product, Inventory and Order services communicate through OpenFeign.
+6. Eureka provides service registration and discovery.
+7. Services persist application data in PostgreSQL.
 
-## Getting Started
+## Deployment
 
-### Prerequisites
+| Component | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend Microservices | Render |
+| Database | Neon PostgreSQL |
+| Monitoring | UptimeRobot |
 
-- Java JDK 25
-- Maven
-- Node.js and npm
-- Oracle Database
-- Git
+**Live Application:**  
+https://shopspherebyabhi.vercel.app
 
-### Backend Setup
+Note: Render free-tier services may experience cold starts after periods of inactivity.
 
-1. Clone the repository.
+## Testing
 
-```bash
-git clone https://github.com/abhishekchulbulkar96-cpu/e-commerce-microservices.git
-```
+- REST API testing using Postman
+- API documentation using Swagger/OpenAPI
+- Authentication and authorization testing
+- Product and inventory API testing
+- End-to-end order placement testing
 
-2. Configure the Oracle Database connection and required environment variables in the respective service configurations.
+## Learning and Development
 
-3. Start the services in the following order:
+This project helped me gain practical experience in:
 
-   1. Eureka Server
-   2. API Gateway
-   3. Auth Service
-   4. Product Service
-   5. Inventory Service
-   6. Order Service
+- Building Spring Boot microservices
+- Implementing secure REST APIs
+- Understanding distributed service communication
+- Integrating React with backend APIs
+- Database integration and cloud deployment
+- Debugging application and deployment issues
 
-4. Open each service directory and run:
-
-```bash
-./mvnw spring-boot:run
-```
-
-On Windows Command Prompt, use:
-
-```bash
-mvnw.cmd spring-boot:run
-```
-
-### Frontend Setup
-
-Navigate to the frontend directory:
-
-```bash
-cd frontend
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Start the development server:
-
-```bash
-npm run dev
-```
-
-Build the frontend:
-
-```bash
-npm run build
-```
-
-## Database Configuration
-
-The backend services use Oracle Database. Configure database credentials and connection properties in the respective service configuration files.
-
-Do not commit actual database passwords, JWT secrets, or Cloudinary API credentials.
-
-## Future Enhancements
-
-- Payment gateway integration
-- Order tracking and notifications
-- Advanced product search and filtering
-- Deployment using Docker and cloud infrastructure
+---
 
 ## Author
 
 **Abhishek Chulbulkar**
 
-GitHub: [abhishekchulbulkar96-cpu](https://github.com/abhishekchulbulkar96-cpu)
+Java Backend Developer
 
----
+- GitHub: https://github.com/abhishekchulbulkar96-cpu
+- LinkedIn: https://linkedin.com/in/abhishekchulbulkar
 
-*ShopSphere – A Full-Stack E-Commerce Application Built with Spring Boot Microservices and React.*
