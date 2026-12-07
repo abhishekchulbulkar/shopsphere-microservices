@@ -19,37 +19,85 @@ The deployed application uses Render for backend services, Vercel for the fronte
 
 ## System Architecture
 
+The diagram below shows the main application flow, service-to-service calls, service discovery, image storage, and database connections. Port numbers are the local development ports configured for the services.
+
 ```mermaid
 flowchart TB
-    U[Customer / Admin] --> FE[React + Vite Frontend]
-    FE --> GW[Spring Cloud API Gateway]
+    USER(["Customer / Admin"])
+    FE["React + Vite Frontend"]
+    HTTP(["HTTP / Axios"])
+    GW["API Gateway :8080"]
+    EUREKA["Eureka Server :8761"]
 
-    GW --> PS[Product Service]
-    GW --> IS[Inventory Service]
-    GW --> OS[Order Service]
-    GW --> AS[Auth Service]
+    subgraph SERVICES["Spring Boot Microservices"]
+        direction LR
+        AUTH["Auth Service :8084"]
+        PRODUCT["Product Service :8081"]
+        ORDER["Order Service :8083"]
+        INVENTORY["Inventory Service :8082"]
+    end
 
-    ES[Eureka Server] -. Service registration / discovery .-> PS
-    ES -. Service registration / discovery .-> IS
-    ES -. Service registration / discovery .-> OS
-    ES -. Service registration / discovery .-> AS
-    ES -. Service registration / discovery .-> GW
+    subgraph INTEGRATIONS["Service Integrations"]
+        direction LR
+        CLOUD["Cloudinary Image Storage"]
+        CB["Resilience4j Circuit Breaker"]
+        FEIGN(["OpenFeign"])
+    end
 
-    OS -->|OpenFeign| PS
-    OS -->|OpenFeign| IS
-    PS -->|OpenFeign| IS
+    DB[("Neon PostgreSQL")]
 
-    PS --> DB[(Neon PostgreSQL)]
-    IS --> DB
-    OS --> DB
-    AS --> DB
+    USER --> FE
+    FE --> HTTP --> GW
 
-    PS --> CL[Cloudinary]
+    GW --> AUTH
+    GW --> PRODUCT
+    GW --> ORDER
+    GW --> INVENTORY
+
+    EUREKA -. "registration / discovery" .-> GW
+    EUREKA -. "registration / discovery" .-> AUTH
+    EUREKA -. "registration / discovery" .-> PRODUCT
+    EUREKA -. "registration / discovery" .-> ORDER
+    EUREKA -. "registration / discovery" .-> INVENTORY
+
+    PRODUCT -->|"product image upload / retrieval"| CLOUD
+    ORDER --> FEIGN
+    FEIGN -->|"Feign client calls"| PRODUCT
+    FEIGN -->|"Feign client calls"| INVENTORY
+    PRODUCT -->|"stock availability call"| INVENTORY
+    ORDER -. "protected by" .-> CB
+
+    AUTH -->|"user data"| DB
+    PRODUCT -->|"product data"| DB
+    INVENTORY -->|"stock data"| DB
+    ORDER -->|"order data"| DB
+
+    classDef client fill:#073763,stroke:#4ea5e9,color:#ffffff,stroke-width:1.5px;
+    classDef gateway fill:#075985,stroke:#38bdf8,color:#ffffff,stroke-width:2px;
+    classDef service fill:#0b3b66,stroke:#60a5fa,color:#ffffff,stroke-width:1.5px;
+    classDef discovery fill:#164e63,stroke:#22d3ee,color:#ffffff,stroke-width:1.5px;
+    classDef integration fill:#312e81,stroke:#a5b4fc,color:#ffffff;
+    classDef database fill:#14532d,stroke:#4ade80,color:#ffffff,stroke-width:1.5px;
+
+    class USER,FE,HTTP client;
+    class GW gateway;
+    class AUTH,PRODUCT,ORDER,INVENTORY service;
+    class EUREKA discovery;
+    class CLOUD,CB,FEIGN integration;
+    class DB database;
 ```
 
-**Request flow:** The user interacts with the React frontend. API requests are sent to the API Gateway, which routes them to the relevant backend service. Secured endpoints use JWT authentication and role-based authorization. Services communicate with one another using OpenFeign where required.
+**How the request moves through the system**
 
-> In the production Gateway configuration, routes target the deployed Render service URLs directly. Eureka is included for service registration/discovery in the microservices architecture.
+1. A customer or admin uses the React + Vite frontend.
+2. The frontend sends HTTP requests through Axios to the API Gateway.
+3. The Gateway routes each request to the relevant microservice. Auth Service handles registration and login and issues JWTs used for protected requests.
+4. Order Service calls Product and Inventory services through OpenFeign. Product Service also checks stock through Inventory Service where required.
+5. Resilience4j provides circuit-breaker handling for configured service calls.
+6. Eureka supports service registration and discovery. In the current Render production Gateway configuration, service routes use the deployed Render URLs directly.
+7. Auth, Product, Inventory, and Order services persist their data in the configured Neon PostgreSQL database. Product Service uses Cloudinary for product images.
+
+> **Deployment note:** The ports shown in the diagram are local development ports. In production, Render assigns service ports through its environment, and the frontend is hosted on Vercel.
 
 ## Backend Project Structure
 
